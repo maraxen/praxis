@@ -927,6 +927,21 @@ def enrich_resource_definitions(conn: sqlite3.Connection) -> int:
   cursor = conn.execute("SELECT accession_id, fqn, name FROM resource_definitions")
   rows = cursor.fetchall()
 
+  # TODO: Open PLR issue — many carrier factories omit pedestal_size_z but
+  # PlateHolder.__init__ now requires it. Default to 4.74 (from PLT_CAR_L5AC_A00).
+  _patched = False
+  try:
+    from pylabrobot.resources.carrier import PlateHolder
+    _orig_init = PlateHolder.__init__
+
+    def _patched_init(self, *a, pedestal_size_z=4.74, **kw):
+      _orig_init(self, *a, pedestal_size_z=pedestal_size_z, **kw)
+
+    PlateHolder.__init__ = _patched_init
+    _patched = True
+  except Exception:
+    pass
+
   enriched = 0
   errors = 0
 
@@ -1003,6 +1018,10 @@ def enrich_resource_definitions(conn: sqlite3.Connection) -> int:
       errors += 1
       if errors <= 5:
         print(f"  [WARN] Could not enrich {name} ({fqn}): {e}")
+
+  # Restore original PlateHolder init
+  if _patched:
+    PlateHolder.__init__ = _orig_init
 
   conn.commit()
   print(f"[generate_browser_db] Enriched {enriched}/{len(rows)} resource definitions ({errors} errors)")
