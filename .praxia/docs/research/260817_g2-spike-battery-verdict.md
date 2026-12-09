@@ -469,3 +469,7 @@ pre-existing dirty entries; PLR 0.2.2 was obtained solely via `git archive`/`git
 `sa_result.json`, `sa_result3.json`, `S-B/result_sb_rerun.json`, `spike_c_result.json`,
 `spike_c2_result.json`, `S-D/sd_result2.json`, `S-E/xvfb_selfcheck_result.json`,
 plus adjudicator-generated `plr_syms.json`, `sym_022.json`, `sym_016.json`.
+
+---
+
+> **Note 2026-12-09 (PR #219, backlog #7166):** `praxis/backend/commons/plate_staging.py`, cited above (lines 373, 375 and 424), was deleted along with four other unimportable `praxis.backend.commons` modules. The `CarrierSite` import defect (debt #1315) is closed by deletion and not by the rename proposed in item (e). The text above is kept as the historical record.

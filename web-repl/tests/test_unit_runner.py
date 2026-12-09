@@ -1403,11 +1403,12 @@ def _browser_tree_case(
 
 
 _STUB_BODY = """
-import shutil
+# The stub is a symlink to the Python interpreter, not to `sleep`: a multicall
+# coreutils `sleep` refuses to run under another name and exits at once.
 stub = os.path.join(os.path.dirname(sys.argv[1]), "chrome-stub")
 if not os.path.exists(stub):
-    os.symlink(shutil.which("sleep"), stub)
-subprocess.Popen([stub, "120"], start_new_session=True)
+    os.symlink(os.path.realpath(sys.executable), stub)
+subprocess.Popen([stub, "-I", "-S", "-c", "import time; time.sleep(120)"], start_new_session=True)
 time.sleep(0.5)
 put(sys.argv[2], str(os.getpid()))
 put(sys.argv[1], "1")
