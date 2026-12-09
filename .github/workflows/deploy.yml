@@ -50,7 +50,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-          uv sync
+          uv sync --locked
 
       - name: Cache vendored runtime
         uses: actions/cache@v4
