@@ -396,17 +396,6 @@ def _resolve_plr_fqn_from_name(name):
 
 def _materialize_rail_entry(deck, entry, resource_registry=None):
   """Materialize a carrier + children onto a rail-based deck."""
-  # TODO: Open PLR issue — many carrier factories omit pedestal_size_z but
-  # PlateHolder.__init__ now requires it. Default to 4.74 (from PLT_CAR_L5AC_A00).
-  try:
-    from pylabrobot.resources.carrier import PlateHolder
-    _orig = PlateHolder.__init__
-    def _patched(self, *a, pedestal_size_z=4.74, **kw):
-      _orig(self, *a, pedestal_size_z=pedestal_size_z, **kw)
-    PlateHolder.__init__ = _patched
-  except Exception:
-    _orig = None
-
   carrier_fqn = entry["carrier_fqn"]
   CarrierClass = _import_class(carrier_fqn)
   
@@ -458,11 +447,6 @@ def _materialize_rail_entry(deck, entry, resource_registry=None):
     # Register resource by name for direct parameter resolution
     if resource_registry is not None:
       resource_registry[child["name"]] = resource
-
-  # Restore original
-  if _orig is not None:
-    PlateHolder.__init__ = _orig
-
 
 def _materialize_slot_entry(deck, entry, resource_registry=None):
   """Materialize a resource onto a slot-based deck (e.g. OTDeck)."""
