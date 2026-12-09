@@ -83,3 +83,23 @@ Plan = `~/projects/praxis/.praxia/docs/plans/261209_plr1-migration-phase2.md` (m
 - R4b must be probed per deck class (STAR vs Vantage/Nimbus) before any `rails=` value is rewritten to `track=`.
 - Pin equality: the gitlink commit `786ac2c4e` needs to be fetched (or the submodule initialised on a machine with network) before any "verified" row can be called verified against the pin. Until then, every verified row above means "verified in T1 @ 29e97af5".
 - TS readers of `num_rails` (13 hits in `praxis/web-client/src`) were counted, not line-checked.
+
+## 4. Addendum: re-verified against the pin (orchestrator, same sprint)
+
+The fixer could not read the pin, so section 2 was checked against T1 only. The pin source is readable in the sprint's #7165 worktree (`external/pylabrobot`, `git rev-parse HEAD` = `786ac2c4e4f7afe37885af2d98ff5b0afe274c67`, `pylabrobot/version.txt` = `1.0.0b1`). Definitions below were read there (paths relative to `pylabrobot/` in that tree).
+
+| Row | New name defined at the pin | Old name at the pin |
+|---|---|---|
+| R1 | `hamilton_tip_carrier_L5` (`resources/hamilton/tip_carriers.py:264`) | `TIP_CAR_480_A00` still imported by pin tests (`hamilton/star/driver/simulator_head96_tests.py:11`) |
+| R2 | `hamilton_plate_carrier_L5_ac` (`resources/hamilton/plate_carriers.py:105`) | `PLT_CAR_L5AC_A00` still used by pin tests (`autoload_tests.py:13,175`) |
+| R3 | `cor_96_wellplate_360uL_Fb` (`resources/corning/plates.py:34`) | `Cor_96_wellplate_360ul_Fb` still defined (`plates.py:191`) |
+| R6 | `cor_96_wellplate_360uL_Fb_lid` (`plates.py:83`) | not re-read |
+| R7 | `hamilton_1_trough_200mL_Vb` (`resources/hamilton/troughs.py:138`) | `hamilton_1_trough_200ml_Vb` still defined, marked `# remove 2026-07` (`troughs.py:182`) |
+| R8 | `track_for_x_coordinate` (`hamilton_decks.py:77`), `track_to_location` (`hamilton_decks.py:199`) | `rails_for_x_coordinate` (`:89`) and `rails_to_location` (`:212`) are deprecated shims that warn |
+| R5 | `num_tracks` (`hamilton_decks.py:107-133`, `_resolve_num_tracks`) | `num_rails` accepted with a DeprecationWarning; passing both raises `ValueError` |
+
+Result: every row R1-R3, R5-R8 is now **verified at the pin**. R4 (`rails=` -> `track=`) is covered by the `track` parameter on the deck's placement methods at the pin (`track_to_location(self, track: int)`, `hamilton_decks.py:199`); the `assign_child_resource` kwarg itself was not re-read, so keep R4 as **unverified for the kwarg signature**.
+
+R4b is resolved as **not equal**: `hamilton_decks.py` states "STAR decks counted two more rails than they have tracks, which is what `num_rails` said and what `rails=` placement was bounded by" and keeps `_rails_beyond_tracks` for the deprecated names only. A numeric `rails=N` must not be rewritten to `track=N` blindly; convert per deck type.
+
+Consequence for the plan: because the old names are deprecated shims at the pin, the W1-W3 rename slices are not forced by an import break. They are forced by the shim removal dates (the pin marks some `# remove 2026-07`). Re-inventory the removal dates per shim before scheduling W1.
