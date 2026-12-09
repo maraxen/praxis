@@ -1385,7 +1385,6 @@ def create_configured_backend(config):
   Args:
       config: Dictionary with keys:
           - backend_fqn: Fully qualified name of the backend class (from definition table)
-          - machine_type: Category (LiquidHandler, PlateReader, etc.) for extra constructor args
           - port_id: WebSerial port ID (optional, for physical hardware)
           - baudrate: Baud rate for serial (default: 9600)
           - is_simulated: Whether this is a simulation backend
@@ -1404,7 +1403,6 @@ def create_configured_backend(config):
 
   fqn = config.get("backend_fqn", "")
   is_simulated = config.get("is_simulated", True)
-  machine_type = config.get("machine_type", "")
 
   if not fqn:
     print(f"[web_bridge] No backend_fqn provided in config, cannot create backend")
@@ -1416,12 +1414,9 @@ def create_configured_backend(config):
     BackendClass = _resolve_plr_class(fqn)
     module_path = BackendClass.__module__
 
-    # Category-specific extra constructor args
-    extra_kwargs = {}
-    if machine_type == "PlateReader":
-      extra_kwargs = {"size_x": 0, "size_y": 0, "size_z": 0}
-
-    backend = BackendClass(**extra_kwargs)
+    # PLR 1.0.0b1 plate-reader backends (e.g. PlateReaderChatterboxBackend.__init__) take no
+    # size_x/y/z arguments; passing them raised TypeError and returned None (#5672).
+    backend = BackendClass()
     print(f"[web_bridge] Created backend: {class_name} from {module_path}")
 
     # Patch IO for physical hardware

@@ -181,6 +181,17 @@ def test_create_configured_backend_bogus_fqn_returns_none(wb) -> None:
     assert wb._FQN_FALLBACK_COUNTS == {}
 
 
+def test_create_configured_backend_plate_reader_takes_no_size_kwargs(wb) -> None:
+    """(#5672) PLR 1.0.0b1 PlateReaderChatterboxBackend.__init__ takes no arguments; a
+    PlateReader backend must be built with no size_x/y/z kwargs, not return None on TypeError."""
+    fqn = "pylabrobot.legacy.plate_reading.chatterbox.PlateReaderChatterboxBackend"
+    backend = wb.create_configured_backend(
+        {"backend_fqn": fqn, "machine_type": "PlateReader", "is_simulated": True}
+    )
+    assert backend is not None
+    assert type(backend) is wb._resolve_plr_class(fqn)
+
+
 def test_import_class_resolves_stale_fqn_and_keeps_its_name_fallback(wb) -> None:
     """``_import_class`` goes through the resolver and keeps its top-level resources name fallback."""
     from pylabrobot.resources import Plate
