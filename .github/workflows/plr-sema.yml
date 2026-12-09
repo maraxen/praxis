@@ -44,7 +44,7 @@ jobs:
       - name: Sync workspace
         run: |
           export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
-          uv sync --all-packages
+          uv sync --all-packages --locked
 
       - name: plr-sema suite
         run: |

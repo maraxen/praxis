@@ -318,10 +318,9 @@ dev = [
     # transitive packages and is never imported at runtime; `uv run` includes the
     # `dev` group by default, which is also how playwright below is reached.
     "jupyter-server==2.20.0",
-    # Upper-bounded, not just floored: uv.lock is gitignored (see .gitignore), so
-    # CI's `uv sync` re-resolves this constraint fresh on every run instead of
-    # replaying a committed lock -- nothing anchors the installed version besides
-    # this line. playwright 1.63.0 ships Chromium build 1243 (Chrome for Testing
+    # Upper-bounded, not just floored. uv.lock is committed and CI syncs with
+    # `--locked`, so the lock pins the installed version; this ceiling is what
+    # stops a future `uv lock --upgrade` from moving it. playwright 1.63.0 ships Chromium build 1243 (Chrome for Testing
     # 153.0.8010.12), which SIGTRAPs a ThreadPoolForeground worker and takes the
     # whole browser process down ~10s after launch, deterministically, in BOTH
     # GitHub Actions (run 35792530831) and local WSL2 (dmesg: "chrome:
