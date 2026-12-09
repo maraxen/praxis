@@ -517,7 +517,13 @@ EXPECTED_SUBMODULE_PIN = "786ac2c4e4f7afe37885af2d98ff5b0afe274c67"
 #: is exactly the failure mode this task exists to make visible. 3x the
 #: measured distance, rounded up, gives headroom for ordinary drift between
 #: intentional re-pins without masking a real regression back to silence.
-_UNEXPECTED_DRIFT_THRESHOLD = 200
+#:
+#: Raised 200 -> 400 on 2026-12-09 (owner decision): the pin is deliberately
+#: held at 786ac2c4e (PLR 1.0.0b1) while the PLR 1.0 migration (backlog
+#: #5664) is in progress, and upstream moved 222 commits past it since the
+#: 2026-09-29 re-pin. This is temporary headroom: lower it back toward 200 at
+#: the next deliberate re-pin.
+_UNEXPECTED_DRIFT_THRESHOLD = 400
 
 
 def test_plr_submodule_pin_matches_expected() -> None:
